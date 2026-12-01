@@ -18,7 +18,7 @@ Une notification touchée ou effacée disparaît du téléphone, et Home Assista
 - **Détail complet** : titre, message, image (agrandie au toucher), vidéo, son, le lien ouvert par le toucher de la notification (`url` / `clickAction`) et les boutons d'action.
 - **Boutons utilisables** : les liens et les boutons `URI` s'ouvrent dans Home Assistant ; les autres boutons redéclenchent `mobile_app_notification_action`, comme l'app (après confirmation).
 - **Statut** : remplacée par une notification plus récente avec le même `tag`, retirée par `clear_notification`, bouton touché, effacée (Android seulement).
-- **Suppression depuis la carte** : le bouton ✕ masque une notification (avec Annuler). C'est une suppression logique : « Afficher les supprimées » les fait réapparaître, grisées, avec un bouton pour les restaurer. Elles sont purgées comme les autres.
+- **Suppression depuis la carte** : le bouton ✕ masque une notification (avec Annuler). C'est une suppression logique : « Afficher les supprimées » les fait réapparaître, grisées, avec un bouton pour les restaurer. Elles sont purgées comme les autres, ou plus tôt avec l'option « Conserver les notifications supprimées » (`0` les efface définitivement).
 - **Par utilisateur** : un administrateur voit tout ; les autres utilisateurs ne voient que les appareils enregistrés avec leur compte.
 - **Frigate** : un bouton « Voir le clip » pour les images envoyées par le proxy de notification de l'intégration Frigate.
 - **Notifications persistantes** (option) : les notifications de la cloche de la barre latérale, créées par des automatisations ou des intégrations, marquées « Effacée » quand vous les fermez. Réservé aux admins.
@@ -52,8 +52,17 @@ Copier `custom_components/notification_history` dans `config/custom_components/`
 | Cibles enregistrées | toutes | Laisser vide pour tout enregistrer. |
 | Conserver pendant | 90 jours | |
 | Conserver au plus | 500 notifications | |
+| Conserver les notifications supprimées | vide | Voir ci-dessous. |
 | Journal | non | Écrit aussi « titre — message » dans le journal. |
 | Notifications persistantes | non | Enregistre aussi les notifications de la cloche de la barre latérale, à partir du moment où l'option est activée (celles déjà dans la cloche ne sont pas importées). Seuls les admins les voient. |
+
+**Conserver les notifications supprimées (jours)** : combien de temps une notification supprimée avec ✕ reste dans l'historique, à compter de la suppression.
+
+- **Vide** (par défaut) : les notifications supprimées sont purgées comme les autres (« Conserver pendant », « Conserver au plus »).
+- **Un nombre de jours** : elles sont effacées définitivement ce nombre de jours après la suppression, ou avant si « Conserver pendant » ou « Conserver au plus » les retire d'abord.
+- **`0`** : elles sont effacées définitivement environ 10 minutes après la suppression. Ces 10 minutes laissent le temps d'annuler, ou de faire revenir une notification supprimée par erreur avec « Afficher les supprimées ». Une fois effacée, une notification ne peut plus être restaurée.
+
+Le changement s'applique tout de suite aux notifications déjà supprimées : passer à `0` efface celles supprimées depuis plus de 10 minutes.
 
 L'historique est stocké dans `.storage/notification_history`. Supprimer l'intégration le supprime.
 

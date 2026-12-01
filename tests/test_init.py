@@ -5,7 +5,12 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser, async_capture_events
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    MockUser,
+    async_capture_events,
+    async_fire_time_changed,
+)
 
 from homeassistant.components import persistent_notification
 from homeassistant.const import EVENT_CALL_SERVICE, EVENT_HOMEASSISTANT_STARTED
@@ -13,8 +18,9 @@ from homeassistant.core import Context, CoreState, HomeAssistant
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
-from custom_components.notification_history.const import DOMAIN
+from custom_components.notification_history.const import DELETED_GRACE, DOMAIN
 from custom_components.notification_history.targets import resolve
 
 PHONE_OWNER = "owner-user-id"
@@ -440,3 +446,59 @@ async def test_exclude_channels_and_groups(hass: HomeAssistant, loaded, hass_ws_
     fire_notify(hass, "mobile_app_phone", {"message": "Other", "data": {"group": "misc"}})
     await hass.async_block_till_done()
     assert (await sub.receive_json())["event"]["record"]["message"] == "Other"
+
+
+async def test_deleted_days_zero_removes_for_good_after_the_grace_delay(
+    hass: HomeAssistant, config_entry: MockConfigEntry, phone, hass_ws_client, freezer
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title=config_entry.title, options={**config_entry.options, "deleted_days": 0})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    fire_notify(hass, "mobile_app_phone", {"message": "first"})
+    fire_notify(hass, "mobile_app_phone", {"message": "second"})
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    second, first = (await ws_list(client))["notifications"]
+
+    await client.send_json_auto_id({"type": f"{DOMAIN}/delete", "record_id": first["id"]})
+    assert (await client.receive_json())["success"]
+    freezer.tick(DELETED_GRACE / 2)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/delete", "record_id": second["id"]})
+    assert (await client.receive_json())["success"]
+    # Within the grace delay: still there, Undo works.
+    assert len((await ws_list(client, include_deleted=True))["notifications"]) == 2
+
+    freezer.tick(DELETED_GRACE / 2 + 2)
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert [n["message"] for n in (await ws_list(client, include_deleted=True))["notifications"]] == ["second"]
+
+    freezer.tick(DELETED_GRACE / 2)
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert (await ws_list(client, include_deleted=True))["notifications"] == []
+
+
+async def test_deleted_days_option_drops_old_deleted_on_load(
+    hass: HomeAssistant, config_entry: MockConfigEntry, phone, hass_storage
+) -> None:
+    """Switching to 0 also removes the notifications deleted before (setup purges them)."""
+    hass_storage[DOMAIN] = {
+        "version": 1,
+        "key": DOMAIN,
+        "data": {
+            "backfilled": True,
+            "channels_filled": True,
+            "records": [
+                {"id": "a", "ts": dt_util.utcnow().timestamp() - 3600, "target": "notify.x", "status": "sent",
+                 "deleted_ts": dt_util.utcnow().timestamp() - 3000},
+                {"id": "b", "ts": dt_util.utcnow().timestamp() - 3600, "target": "notify.x", "status": "sent"},
+            ],
+        },
+    }
+    entry = MockConfigEntry(domain=DOMAIN, title=config_entry.title, options={**config_entry.options, "deleted_days": 0})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert [r["id"] for r in hass.data[DOMAIN].store.records] == ["b"]

@@ -45,3 +45,29 @@ async def test_save_and_load(hass: HomeAssistant, hass_storage) -> None:
     other = HistoryStore(hass, 90, 500)
     await other.async_load()
     assert other.backfilled and other.get("c1:notify.a")["ts"] == 100
+
+
+async def test_deleted_purged_like_the_others_by_default(hass: HomeAssistant) -> None:
+    store = HistoryStore(hass, 90, 500)
+    now = 1_000_000.0
+    store.add({**rec(1, now - 86400), "deleted_ts": now - 86400})
+    assert store.purge(now) is False
+
+
+async def test_deleted_days_counts_from_the_deletion(hass: HomeAssistant) -> None:
+    store = HistoryStore(hass, 90, 500, deleted_days=2)
+    now = 1_000_000.0
+    store.add({**rec(1, now - 10 * 86400), "deleted_ts": now - 1 * 86400})  # sent long ago, deleted yesterday
+    store.add({**rec(2, now - 10 * 86400), "deleted_ts": now - 3 * 86400})
+    store.add(rec(3, now - 10 * 86400))
+    assert store.purge(now) is True
+    assert [r["id"] for r in store.records] == ["c1:notify.a", "c3:notify.a"]
+
+
+async def test_deleted_days_zero_keeps_a_grace_delay(hass: HomeAssistant) -> None:
+    store = HistoryStore(hass, 90, 500, deleted_days=0)
+    now = 1_000_000.0
+    store.add({**rec(1, now - 100), "deleted_ts": now - 60})  # deleted a minute ago: Undo still possible
+    store.add({**rec(2, now - 100), "deleted_ts": now - 601})
+    assert store.purge(now) is True
+    assert [r["id"] for r in store.records] == ["c1:notify.a"]

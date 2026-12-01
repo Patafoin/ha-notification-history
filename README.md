@@ -18,7 +18,7 @@ A notification you tap or swipe away is gone from your phone, and Home Assistant
 - **Full detail**: title, message, image (tap to enlarge), video, audio, the link opened by tapping the notification (`url` / `clickAction`), and the action buttons.
 - **Buttons that work**: links and `URI` buttons open in Home Assistant; other buttons fire `mobile_app_notification_action` again, as the app would (after a confirmation).
 - **Status**: replaced by a newer notification with the same `tag`, removed by `clear_notification`, button tapped, dismissed (Android only).
-- **Delete from the card**: the ✕ button hides a notification (with Undo). It is a soft delete: “Show deleted” brings deleted notifications back, dimmed, with a restore button. They are purged like the others.
+- **Delete from the card**: the ✕ button hides a notification (with Undo). It is a soft delete: “Show deleted” brings deleted notifications back, dimmed, with a restore button. They are purged like the others, or sooner with the “Keep deleted notifications” option (`0` removes them for good).
 - **Per-user**: an admin sees everything; other users only see the devices registered with their account.
 - **Frigate**: a “Watch clip” button for snapshots sent through the Frigate integration's notification proxy.
 - **Persistent notifications** (optional): the notifications of the sidebar bell, from automations or integrations, marked “Dismissed” once you dismiss them there. Admins only.
@@ -52,8 +52,17 @@ Copy `custom_components/notification_history` into your `config/custom_component
 | Recorded targets | all | Leave empty to record every target. |
 | Keep for | 90 days | |
 | Keep at most | 500 notifications | |
+| Keep deleted notifications | empty | See below. |
 | Logbook | off | Also writes “title — message” to the logbook. |
 | Persistent notifications | off | Also records the notifications of the sidebar bell, from the moment the option is on (the ones already in the bell are not imported). Only admins see them. |
+
+**Keep deleted notifications (days)**: how long a notification deleted with ✕ stays in the history, counted from the deletion.
+
+- **Empty** (default): deleted notifications are purged like the others (“Keep for”, “Keep at most”).
+- **A number of days**: they are removed for good that many days after the deletion, or earlier if “Keep for” or “Keep at most” removes them first.
+- **`0`**: they are removed for good about 10 minutes after the deletion. These 10 minutes leave time for Undo, or to bring back a notification deleted by mistake with “Show deleted”. Once removed, a notification can't be restored.
+
+Changing the option applies at once to the notifications already deleted: switching to `0` removes those deleted more than 10 minutes ago.
 
 The history is stored in `.storage/notification_history`. Deleting the integration deletes it.
 
