@@ -59,7 +59,17 @@ L'historique est stocké dans `.storage/notification_history`. Supprimer l'inté
 
 ## Carte
 
-La carte est ajoutée automatiquement aux ressources du tableau de bord.
+La carte est ajoutée automatiquement aux ressources du tableau de bord. Si vos ressources Lovelace sont en mode YAML (`resource_mode: yaml`), Home Assistant ne peut pas l'ajouter lui-même : ajoutez-la sous `lovelace:` dans `configuration.yaml`, puis redémarrez Home Assistant (ou appelez `lovelace.reload_resources`).
+
+```yaml
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /notification_history/notification-history-card.js
+      type: module
+```
+
+Cette URL est servie par l'intégration elle-même : elle ne dépend pas de l'emplacement des fichiers sur le disque. Pas besoin de `?v=` ; si un navigateur affiche encore l'ancienne carte après une mise à jour, videz son cache.
 
 ```yaml
 type: custom:notification-history-card
@@ -122,7 +132,7 @@ La carte déclenche `mobile_app_notification_action` avec l'`action` du bouton (
 - Notifications persistantes (option) : le rappel que `persistent_notification` propose aux autres intégrations ; il signale chaque notification ajoutée ou fermée.
 - Notifications passées : une seule requête en lecture de ces mêmes évènements `call_service` dans la base du recorder, lancée une fois dans l'exécuteur du recorder.
 - Téléphones et tablettes : l'appareil et son propriétaire viennent du registre des appareils et de l'entrée `mobile_app` (`device_id`, `device_name`, `user_id`). Le service hérité `notify.mobile_app_<appareil>` est reconnu par le nom que `mobile_app` lui donne ; aucun secret de `mobile_app` (identifiant de webhook, jetons) n'est lu.
-- Historique : `.storage/notification_history`, supprimé avec l'intégration. La carte est servie depuis `/notification_history/` et ajoutée comme ressource Lovelace (mode stockage).
+- Historique : `.storage/notification_history`, supprimé avec l'intégration. La carte est servie depuis `/notification_history/` et ajoutée comme ressource Lovelace (mode stockage ; en mode YAML, voir [Carte](#carte)).
 
 La liste des services des plateformes `notify` héritées est une partie interne de Home Assistant. Des tests automatiques tournent chaque semaine sur la dernière version pour repérer tôt un changement.
 

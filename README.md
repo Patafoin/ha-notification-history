@@ -59,7 +59,17 @@ The history is stored in `.storage/notification_history`. Deleting the integrati
 
 ## Card
 
-The card is added to your dashboard resources automatically.
+The card is added to your dashboard resources automatically. If your Lovelace resources are in YAML mode (`resource_mode: yaml`), Home Assistant can't add it for you: add it under `lovelace:` in `configuration.yaml`, then restart Home Assistant (or call `lovelace.reload_resources`).
+
+```yaml
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /notification_history/notification-history-card.js
+      type: module
+```
+
+The URL is served by the integration itself: it doesn't depend on where the files are on disk. No `?v=` is needed; if a browser still shows the old card after an update, clear its cache.
 
 ```yaml
 type: custom:notification-history-card
@@ -122,7 +132,7 @@ The card fires `mobile_app_notification_action` with the button's `action` (and 
 - Persistent notifications (option): the callback that `persistent_notification` offers to other integrations; it tells when a notification is added or dismissed.
 - Past notifications: a single read-only query of those same `call_service` events in the recorder database, run once in the recorder's executor.
 - Phones and tablets: the device and its owner come from the device registry and the `mobile_app` entry (`device_id`, `device_name`, `user_id`). The legacy service `notify.mobile_app_<device>` is matched by the name `mobile_app` gives it; no `mobile_app` secret (webhook id, tokens) is read.
-- History: `.storage/notification_history`, deleted with the integration. The card is served from `/notification_history/` and added as a Lovelace resource (storage mode).
+- History: `.storage/notification_history`, deleted with the integration. The card is served from `/notification_history/` and added as a Lovelace resource (storage mode; in YAML mode, see [Card](#card)).
 
 The service list of legacy `notify` platforms is an internal part of Home Assistant. Automated tests run every week against the latest release to catch a change early.
 
