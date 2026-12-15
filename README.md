@@ -16,7 +16,7 @@ A notification you tap or swipe away is gone from your phone, and Home Assistant
 
 - **Past notifications imported**: on first setup, the notifications still in the recorder database (10 days by default, more if you changed `purge_keep_days`) are imported once.
 - **Full detail**: title, message, image (tap to enlarge), video, audio, the link opened by tapping the notification (`url` / `clickAction`), and the action buttons.
-- **Buttons that work**: links and `URI` buttons open in Home Assistant; other buttons fire `mobile_app_notification_action` again, as the app would (after a confirmation).
+- **Buttons that work**: links and `URI` buttons open in Home Assistant; other buttons fire `mobile_app_notification_action` again, as the app would (after a confirmation), for 24 hours by default (option).
 - **Status**: replaced by a newer notification with the same `tag`, removed by `clear_notification`, button tapped, dismissed (Android only).
 - **Delete from the card**: the ✕ button hides a notification (with Undo). It is a soft delete: “Show deleted” brings deleted notifications back, dimmed, with a restore button. They are purged like the others, or sooner with the “Keep deleted notifications” option (`0` removes them for good).
 - **Per-user**: an admin sees everything; other users only see the devices registered with their account.
@@ -53,6 +53,7 @@ Copy `custom_components/notification_history` into your `config/custom_component
 | Keep for | 90 days | |
 | Keep at most | 500 notifications | |
 | Keep deleted notifications | empty | See below. |
+| Buttons can be run from the history for | 24 hours | After that, a notification's action buttons are no longer shown nor run from the card (an old “Open the gate?” stays out of reach). `0`: never. Links are not concerned. |
 | Logbook | off | Also writes “title — message” to the logbook. |
 | Persistent notifications | off | Also records the notifications of the sidebar bell, from the moment the option is on (the ones already in the bell are not imported). Only admins see them. |
 

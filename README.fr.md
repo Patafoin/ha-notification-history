@@ -16,7 +16,7 @@ Une notification touchée ou effacée disparaît du téléphone, et Home Assista
 
 - **Passé importé** : à la première installation, les notifications encore présentes dans la base du recorder (10 jours par défaut, plus si vous avez changé `purge_keep_days`) sont importées une fois.
 - **Détail complet** : titre, message, image (agrandie au toucher), vidéo, son, le lien ouvert par le toucher de la notification (`url` / `clickAction`) et les boutons d'action.
-- **Boutons utilisables** : les liens et les boutons `URI` s'ouvrent dans Home Assistant ; les autres boutons redéclenchent `mobile_app_notification_action`, comme l'app (après confirmation).
+- **Boutons utilisables** : les liens et les boutons `URI` s'ouvrent dans Home Assistant ; les autres boutons redéclenchent `mobile_app_notification_action`, comme l'app (après confirmation), pendant 24 heures par défaut (option).
 - **Statut** : remplacée par une notification plus récente avec le même `tag`, retirée par `clear_notification`, bouton touché, effacée (Android seulement).
 - **Suppression depuis la carte** : le bouton ✕ masque une notification (avec Annuler). C'est une suppression logique : « Afficher les supprimées » les fait réapparaître, grisées, avec un bouton pour les restaurer. Elles sont purgées comme les autres, ou plus tôt avec l'option « Conserver les notifications supprimées » (`0` les efface définitivement).
 - **Par utilisateur** : un administrateur voit tout ; les autres utilisateurs ne voient que les appareils enregistrés avec leur compte.
@@ -53,6 +53,7 @@ Copier `custom_components/notification_history` dans `config/custom_components/`
 | Conserver pendant | 90 jours | |
 | Conserver au plus | 500 notifications | |
 | Conserver les notifications supprimées | vide | Voir ci-dessous. |
+| Boutons utilisables depuis l'historique pendant | 24 heures | Passé ce délai, les boutons d'action d'une notification ne sont plus affichés ni lancés depuis la carte (un vieux « Ouvrir le portail ? » reste hors de portée). `0` : jamais. Les liens ne sont pas concernés. |
 | Journal | non | Écrit aussi « titre — message » dans le journal. |
 | Notifications persistantes | non | Enregistre aussi les notifications de la cloche de la barre latérale, à partir du moment où l'option est activée (celles déjà dans la cloche ne sont pas importées). Seuls les admins les voient. |
 

@@ -13,7 +13,7 @@ async def test_user_flow_then_single_instance(hass: HomeAssistant) -> None:
         result["flow_id"], {"targets": [], "max_days": 30, "max_count": 200, "logbook": True}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"] == {"targets": [], "max_days": 30, "max_count": 200, "logbook": True, "persistent": False}
+    assert result["options"] == {"targets": [], "max_days": 30, "max_count": 200, "logbook": True, "persistent": False, "action_hours": 24}
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "single_instance_allowed"
 

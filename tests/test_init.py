@@ -168,6 +168,33 @@ async def test_run_action_fires_event(hass: HomeAssistant, loaded, hass_ws_clien
     assert events[0].data == {"action": "ALARM_OFF", "source": "notification_history", "tag": "alarm"}
 
 
+async def test_run_action_refused_on_an_old_notification(hass: HomeAssistant, loaded, hass_ws_client) -> None:
+    """Buttons run from the history for action_hours (24 by default) after the notification only."""
+    events = async_capture_events(hass, "mobile_app_notification_action")
+    fire_notify(hass, "mobile_app_phone", {"message": "Portail ?", "data": {"actions": [{"action": "GATE", "title": "Ouvrir"}]}})
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    listed = await ws_list(client)
+    assert listed["action_max_age"] == 24 * 3600
+    record_id = listed["notifications"][0]["id"]
+
+    later = dt_util.utcnow().timestamp() + 25 * 3600
+    with patch("custom_components.notification_history.websocket.time.time", return_value=later):
+        await client.send_json_auto_id({"type": f"{DOMAIN}/run_action", "record_id": record_id, "action": "GATE"})
+        res = await client.receive_json()
+    assert not res["success"] and res["error"]["code"] == "expired"
+    await hass.async_block_till_done()
+    assert not events
+
+    # 0: never from the history
+    hass.config_entries.async_update_entry(loaded, options={**loaded.options, "action_hours": 0})
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    assert (await ws_list(client))["action_max_age"] == 0
+    await client.send_json_auto_id({"type": f"{DOMAIN}/run_action", "record_id": record_id, "action": "GATE"})
+    assert (await client.receive_json())["error"]["code"] == "expired"
+
+
 async def test_non_admin_sees_only_own_devices(hass: HomeAssistant, loaded, hass_ws_client) -> None:
     fire_notify(hass, "mobile_app_phone", {"message": "for the phone owner"})
     fire_notify(hass, "alexa_media", {"message": "speaker"})
