@@ -16,7 +16,13 @@ from homeassistant.components import persistent_notification
 from homeassistant.const import EVENT_CALL_SERVICE, EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import Context, CoreState, HomeAssistant
 from homeassistant.exceptions import Unauthorized
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+    floor_registry as fr,
+    label_registry as lr,
+)
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -95,6 +101,43 @@ async def test_records_live_calls_and_skips_excluded(hass: HomeAssistant, loaded
     assert items[0]["target_name"] == items[1]["target_name"] == "Phone"
     assert "owner" not in items[0] and "context_id" not in items[0]
     assert result["more"] is False
+
+
+@pytest.mark.parametrize("kind", ["device_id", "area_id", "floor_id", "label_id"])
+@pytest.mark.parametrize("as_list", [True, False])
+async def test_send_message_indirect_targets(
+    hass: HomeAssistant, loaded, hass_ws_client, kind: str, as_list: bool
+) -> None:
+    """send_message to a device, area, floor or label is recorded for its notify entities (#14)."""
+    entities = er.async_get(hass)
+    device_id = entities.async_get("notify.phone").device_id
+    floor = fr.async_get(hass).async_create("Ground")
+    area = ar.async_get(hass).async_create("Hall", floor_id=floor.floor_id)
+    label = lr.async_get(hass).async_create("Family")
+    dr.async_get(hass).async_update_device(device_id, area_id=area.id, labels={label.label_id})
+    # Same device, but not a target of the call: another domain, and a disabled notify entity.
+    phone = hass.config_entries.async_entries("mobile_app")[0]
+    for domain, unique_id, disabled_by in (
+        ("sensor", "battery", None),
+        ("notify", "disabled", er.RegistryEntryDisabler.USER),
+    ):
+        entities.async_get_or_create(
+            domain, "mobile_app", unique_id, config_entry=phone, device_id=device_id, disabled_by=disabled_by
+        )
+    value = {"device_id": device_id, "area_id": area.id, "floor_id": floor.floor_id, "label_id": label.label_id}[kind]
+    target = {kind: [value] if as_list else value}
+
+    # The entity is also named explicitly: one record only.
+    fire_notify(hass, "send_message", {"message": "both", "entity_id": "notify.phone", **target})
+    fire_notify(hass, "send_message", {"message": "indirect", **target})
+    fire_notify(hass, "send_message", {"message": "unknown", kind: "does-not-exist"})
+    await hass.async_block_till_done()
+
+    items = (await ws_list(await hass_ws_client(hass)))["notifications"]
+    assert [(n["message"], n["target"], n["target_name"]) for n in items] == [
+        ("indirect", "notify.phone", "Phone"),
+        ("both", "notify.phone", "Phone"),
+    ]
 
 
 async def test_pagination_and_filters(hass: HomeAssistant, loaded, hass_ws_client) -> None:
