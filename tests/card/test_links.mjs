@@ -122,6 +122,15 @@ assert.equal(
 );
 assert.equal(card._linkify('[x](javascript:alert(1)) "quoted"'), "[x](javascript:alert(1)) &quot;quoted&quot;");
 
+// Line breaks (#15): a message without a title is shown in .title, where CSS keeps its line breaks
+// (the text stays escaped); under a title, _linkify() turns them into <br>, so .msg needs no pre-line.
+const bare = card._itemHtml({ id: "l1", target: "notify.x", message: "one\n<img src=x onerror=alert(1)>\ntwo" }, []);
+assert.ok(bare.includes('<div class="title">one\n&lt;img src=x onerror=alert(1)&gt;\ntwo</div>'), bare);
+assert.match(src, /\.title \{[^}]*white-space: pre-line;/);
+assert.doesNotMatch(src, /\.msg \{[^}]*white-space/);
+const titled = card._itemHtml({ id: "l2", target: "notify.x", title: "T", message: "one\n<b>two</b>" }, []);
+assert.ok(titled.includes('<div class="msg">one<br>&lt;b&gt;two&lt;/b&gt;</div>'), titled);
+
 // iOS camera notification: a "Camera now" button with a signed camera proxy URL, shown in the viewer.
 // A malformed entity id gets no button (it would go into the URL).
 opened.length = 0;
