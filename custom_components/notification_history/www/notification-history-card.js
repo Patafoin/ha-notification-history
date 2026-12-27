@@ -2,7 +2,7 @@
 // integration, with their image, link and buttons. Data comes from the integration's
 // WebSocket commands (notification_history/list and /subscribe), not from an entity.
 
-const CARD_VERSION = "0.8.1";
+const CARD_VERSION = "0.8.2";
 
 const I18N = {
   en: {
@@ -115,7 +115,7 @@ const I18N = {
     f_limit: "Angezeigte Benachrichtigungen vor „Mehr anzeigen“",
     f_max_height: "Maximale Höhe (px, leer: keine Begrenzung, darüber wird gescrollt)",
     f_targets: "Ziele (leer: alle)",
-    f_show_target: "Name des Ziels anzeigen",
+    f_show_target: "Namen des Ziels anzeigen",
     f_channels: "Android-Kanäle (leer: alle)",
     f_channels_mode: "Android-Kanäle: anzeigen",
     f_show_channel: "Android-Kanal anzeigen",
