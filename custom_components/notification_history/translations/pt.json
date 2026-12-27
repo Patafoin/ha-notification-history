@@ -16,7 +16,7 @@
         "data_description": {
           "targets": "Deixa vazio para registar todos os destinos de notificação, exceto os que escrevem num registo ou num ficheiro.",
           "persistent": "As notificações que aparecem no sino da barra lateral, vindas de automatizações ou integrações, a partir de agora. Só os administradores as veem no cartão.",
-          "deleted_days": "Contado a partir da eliminação (✕ no cartão). Vazio: as notificações eliminadas são limpas como as outras. 0: removidas de vez cerca de 10 minutos depois da eliminação (tempo para anular ou restaurar). Até lá, “Show deleted” recupera-as.",
+          "deleted_days": "Contado a partir da eliminação (✕ no cartão). Vazio: as notificações eliminadas são limpas como as outras. 0: removidas de vez cerca de 10 minutos depois da eliminação (tempo para anular ou restaurar). Até lá, “Mostrar eliminadas” recupera-as.",
           "action_hours": "Os botões de uma notificação (ações enviadas de volta ao Home Assistant, como a app faria) podem ser usados a partir do cartão durante este tempo depois do envio. 0: nunca. As ligações não são afetadas."
         }
       }
@@ -41,7 +41,7 @@
         "data_description": {
           "targets": "Deixa vazio para registar todos os destinos de notificação, exceto os que escrevem num registo ou num ficheiro.",
           "persistent": "As notificações que aparecem no sino da barra lateral, vindas de automatizações ou integrações, a partir de agora. Só os administradores as veem no cartão.",
-          "deleted_days": "Contado a partir da eliminação (✕ no cartão). Vazio: as notificações eliminadas são limpas como as outras. 0: removidas de vez cerca de 10 minutos depois da eliminação (tempo para anular ou restaurar). Até lá, “Show deleted” recupera-as.",
+          "deleted_days": "Contado a partir da eliminação (✕ no cartão). Vazio: as notificações eliminadas são limpas como as outras. 0: removidas de vez cerca de 10 minutos depois da eliminação (tempo para anular ou restaurar). Até lá, “Mostrar eliminadas” recupera-as.",
           "action_hours": "Os botões de uma notificação (ações enviadas de volta ao Home Assistant, como a app faria) podem ser usados a partir do cartão durante este tempo depois do envio. 0: nunca. As ligações não são afetadas."
         }
       }
